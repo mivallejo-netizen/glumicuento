@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glumi y los Colores del Corazón · Lectura Piramidal</title>
+<style>
+  :root{
+    --morado:#7c5cff;
+    --morado-osc:#5b3fd6;
+    --amarillo:#ffc93c;
+    --naranja:#ff8a5b;
+    --verde:#4cc9a7;
+    --rosa:#ff6b9d;
+    --azul:#4ea8de;
+    --rojo:#ff6b6b;
+    --crema:#fff8ec;
+    --texto:#3a2e4d;
+    --gris:#8a819e;
+    --radio:22px;
+    --sombra: 0 8px 24px rgba(90,60,150,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Comic Sans MS','Trebuchet MS','Segoe UI',sans-serif;
+    background:linear-gradient(160deg,#fdf3e7 0%, #eef1ff 60%, #e9fbf4 100%);
+    color:var(--texto);
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  #rewardbar{
+    position:sticky; top:0; z-index:50;
+    display:flex; gap:14px; align-items:center; justify-content:center;
+    flex-wrap:wrap;
+    background:rgba(255,255,255,0.92);
+    backdrop-filter:blur(6px);
+    padding:10px 16px;
+    box-shadow:0 4px 14px rgba(90,60,150,0.12);
+    border-bottom:3px solid var(--amarillo);
+  }
+  .reward-chip{
+    display:flex; align-items:center; gap:6px;
+    background:var(--crema);
+    border-radius:30px;
+    padding:6px 14px;
+    font-weight:bold;
+    font-size:15px;
+    border:2px solid #ffe1a8;
+    transition:transform .25s;
+  }
+  .reward-chip.pop{transform:scale(1.25);}
+  #app{
+    max-width:760px;
+    margin:0 auto;
+    padding:22px 18px 40px;
+  }
+  .card{
+    background:#fff;
+    border-radius:var(--radio);
+    padding:26px 24px;
+    box-shadow:var(--sombra);
+    margin-bottom:22px;
+    animation:fadeIn .5s ease;
+    border:3px solid #f1e9ff;
+  }
+  @keyframes fadeIn{from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:translateY(0);}}
+  @keyframes popIn{from{opacity:0; transform:scale(.7);} to{opacity:1; transform:scale(1);}}
+  @keyframes shake{
+    10%,90%{transform:translateX(-2px);}
+    20%,80%{transform:translateX(4px);}
+    30%,50%,70%{transform:translateX(-8px);}
+    40%,60%{transform:translateX(8px);}
+  }
+  .shake{animation:shake .5s;}
+  h1{color:var(--morado-osc); font-size:26px; margin-top:0;}
+  h2{color:var(--morado-osc); font-size:21px;}
+  h3{color:var(--naranja); font-size:18px; margin-bottom:6px;}
+  p{line-height:1.65; font-size:17px;}
+  .illustration{
+    background:linear-gradient(135deg,#fff6e0,#eafff5);
+    border-radius:18px;
+    padding:22px;
+    text-align:center;
+    font-size:52px;
+    margin-bottom:16px;
+    border:2px dashed #ffd27a;
+  }
+  button{
+    font-family:inherit;
+    cursor:pointer;
+    border:none;
+    border-radius:16px;
+    padding:12px 20px;
+    font-size:16px;
+    font-weight:bold;
+    transition:transform .15s, box-shadow .15s;
+  }
+  button:active{transform:scale(0.96);}
+  button:disabled{opacity:.45; cursor:not-allowed;}
+  .btn-primary{
+    background:var(--morado); color:#fff;
+    box-shadow:0 6px 0 var(--morado-osc);
+  }
+  .btn-primary:hover:not(:disabled){filter:brightness(1.06);}
+  .btn-secondary{
+    background:#fff; color:var(--morado-osc);
+    border:2px solid var(--morado);
+  }
+  .btn-option{
+    display:block; width:100%; text-align:left;
+    background:var(--crema); color:var(--texto);
+    border:2px solid #ffe1a8;
+    margin:8px 0; padding:14px 16px;
+    border-radius:14px; font-size:17px;
+  }
+  .btn-option:hover:not(:disabled){background:#fff1cf;}
+  .btn-option.correct{background:#d9f7ec; border-color:var(--verde); color:#1c6b52;}
+  .btn-option.wrong{background:#ffe3e3; border-color:#ff8a8a; color:#8a2b2b;}
+  .hint-box{
+    background:#f4f0ff; border-left:5px solid var(--morado);
+    border-radius:10px; padding:10px 14px; margin:10px 0;
+    font-size:15px;
+  }
+  .feedback{
+    border-radius:14px; padding:14px 16px; margin-top:12px; font-size:16px;
+    background:#fff7e6; border:2px solid var(--amarillo);
+  }
+  .feedback.good{background:#e6fbf2; border-color:var(--verde);}
+  textarea{
+    width:100%; min-height:80px; border-radius:14px; border:2px solid #e2d9ff;
+    padding:12px; font-family:inherit; font-size:15px; resize:vertical;
+  }
+  .nav-row{display:flex; gap:12px; justify-content:flex-end; margin-top:16px; flex-wrap:wrap;}
+  .badge-emoji{font-size:44px;}
+  .tag{
+    display:inline-block; background:#fff1cf; color:#8a5c00; border-radius:20px;
+    padding:3px 12px; font-size:13px; font-weight:bold; margin-bottom:10px;
+  }
+  .center{text-align:center;}
+  .small{font-size:13px; color:var(--gris);}
+
+  /* ===== PIRÁMIDE ===== */
+  .pyramid-box{
+    background:#fbfaff;
+    border-radius:18px;
+    padding:24px 16px;
+    margin:10px 0 6px;
+  }
+  .pyramid-line{
+    text-align:center;
+    font-size:26px;
+    font-weight:bold;
+    line-height:2.1;
+    letter-spacing:.5px;
+    animation:popIn .35s ease;
+  }
+  .pyramid-line .new-word{
+    padding:2px 8px;
+    border-radius:10px;
+  }
+  .progressdots{display:flex; gap:8px; justify-content:center; margin-bottom:18px;}
+  .dot{width:10px; height:10px; border-radius:50%; background:#e4dcff;}
+  .dot.on{background:var(--morado);}
+
+  .match-wrap{display:flex; gap:24px; justify-content:center; flex-wrap:wrap; margin-top:10px;}
+  .match-col{display:flex; flex-direction:column; gap:10px; min-width:150px;}
+  .match-chip{
+    background:var(--crema); border:2px solid #ffe1a8; border-radius:14px;
+    padding:12px 16px; font-size:16px; font-weight:bold; text-align:center; cursor:pointer;
+  }
+  .match-chip.selected{border-color:var(--morado); background:#f0eaff;}
+  .match-chip.matched{background:#d9f7ec; border-color:var(--verde); color:#1c6b52; cursor:default;}
+  ul.creative-list{padding-left:20px;}
+  ul.creative-list li{margin-bottom:8px; line-height:1.5;}
+</style>
+</head>
+<body>
+
+<div id="rewardbar"></div>
+<div id="app"></div>
+
+<script>
+/* ================= DATOS DEL CUENTO ================= */
+
+const STORY_TITLE = "Glumi y los Colores del Corazón";
+const AGE_RANGE = "Primer grado (6 años)";
+
+// Cada línea de la pirámide es el texto COMPLETO acumulado hasta esa línea.
+// La última palabra de cada línea es siempre la palabra nueva.
+const PYRAMIDS = [
+  {
+    color:"verde", hex:"#4cc9a7", emoji:"🟢🧸",
+    lines:["Glumi","Glumi es","Glumi es un","Glumi es un monstruo","Glumi es un monstruo verde","Glumi es un monstruo verde y feliz"]
+  },
+  {
+    color:"amarillo", hex:"#ffc93c", emoji:"🟡⚽",
+    lines:["Glumi","Glumi busca","Glumi busca su","Glumi busca su pelota","Glumi busca su pelota amarilla","Glumi busca su pelota amarilla y no la halla"]
+  },
+  {
+    color:"azul", hex:"#4ea8de", emoji:"🔵💧",
+    lines:["Glumi","Glumi está","Glumi está muy","Glumi está muy triste","Glumi está muy triste y azul"]
+  },
+  {
+    color:"morado", hex:"#7c5cff", emoji:"🐦👧",
+    lines:["Ana","Ana ve","Ana ve a","Ana ve a Glumi","Ana ve a Glumi azul","Ana ve a Glumi azul y triste"]
+  },
+  {
+    color:"rojo", hex:"#ff6b6b", emoji:"🔴🪨",
+    lines:["Glumi","Glumi tropieza","Glumi tropieza con","Glumi tropieza con una piedra","Glumi tropieza con una piedra y se enoja"]
+  },
+  {
+    color:"verde", hex:"#4cc9a7", emoji:"🌬️😌",
+    lines:["Ana","Ana pide","Ana pide calma","Ana pide calma a","Ana pide calma a Glumi","Ana pide calma a Glumi y él respira"]
+  },
+  {
+    color:"verde", hex:"#4cc9a7", emoji:"🌿⚽",
+    lines:["La pelota","La pelota está","La pelota está bajo","La pelota está bajo el arbusto","La pelota está bajo el arbusto verde"]
+  },
+  {
+    color:"amarillo", hex:"#ffc93c", emoji:"🟡🎉",
+    lines:["Glumi","Glumi salta","Glumi salta de","Glumi salta de alegría","Glumi salta de alegría y es amarillo"]
+  },
+  {
+    color:"morado", hex:"#7c5cff", emoji:"💛💙",
+    lines:["Ana y Glumi","Ana y Glumi aprenden","Ana y Glumi aprenden los","Ana y Glumi aprenden los colores","Ana y Glumi aprenden los colores del corazón"]
+  }
+];
+
+const EMOTIONS = {
+  alegria:{palabra:"Alegría", color:"Amarillo", hex:"#ffc93c", emoji:"😄", significado:"Es lo que sentimos cuando algo nos hace muy felices, como encontrar algo que perdimos."},
+  tristeza:{palabra:"Tristeza", color:"Azul", hex:"#4ea8de", emoji:"😢", significado:"Es lo que sentimos cuando perdemos algo que queremos o algo no sale como esperábamos."},
+  enojo:{palabra:"Enojo", color:"Rojo", hex:"#ff6b6b", emoji:"😠", significado:"Es lo que sentimos cuando algo nos molesta, como tropezar sin querer."},
+  calma:{palabra:"Calma", color:"Verde", hex:"#4cc9a7", emoji:"😌", significado:"Es lo que sentimos cuando respiramos despacio y nos sentimos tranquilos."}
+};
+
+const LEVEL1_QUESTIONS = [
+  {
+    prompt:"¿De qué color se puso Glumi cuando no encontraba su pelota?",
+    options:["Azul","Amarillo","Rojo"],
+    correct:0,
+    hints:["Vuelve a leer la pirámide donde Glumi está muy triste.","Es el mismo color del cielo y del mar.","Es el color de la tristeza en este cuento."],
+    explicacion:"¡Muy bien! Glumi se puso azul, porque estaba triste por no encontrar su pelota."
+  },
+  {
+    prompt:"¿Quién ayudó a Glumi a calmarse?",
+    options:["Ana","Don Tomás","Nadie lo ayudó"],
+    correct:0,
+    hints:["Es una niña que apareció en el cuento.","Ella le pidió a Glumi que respirara.","Su nombre tiene tres letras."],
+    explicacion:"¡Correcto! Ana ayudó a Glumi a respirar y calmarse cuando estaba rojo de enojo."
+  },
+  {
+    prompt:"Verdadero o falso: Glumi se puso amarillo porque estaba triste.",
+    options:["Verdadero","Falso"],
+    correct:1,
+    hints:["Piensa en qué encontró Glumi justo antes de ponerse amarillo.","El amarillo en este cuento es el color de la alegría, no de la tristeza.","Glumi saltó de alegría cuando encontró su pelota."],
+    explicacion:"¡Así es, es falso! Glumi se puso amarillo porque encontró su pelota y sintió alegría."
+  }
+];
+
+const REFLECTION_QUESTIONS = [
+  {
+    prompt:"¿Por qué crees que Glumi se puso rojo cuando tropezó con la piedra?",
+    guia:"Muchos niños dicen que Glumi se enojó porque le dolió o porque no se dio cuenta de la piedra. ¡Está bien sentir enojo a veces! Lo importante es lo que hacemos después."
+  },
+  {
+    prompt:"¿Cómo te sientes tú cuando pierdes algo que quieres mucho?",
+    guia:"No hay una respuesta incorrecta: cada persona siente las cosas a su manera. Lo importante es que puedas ponerle un nombre a lo que sientes, como hizo Glumi."
+  },
+  {
+    prompt:"¿Qué harías tú para ayudar a un amigo que está triste, como hizo Ana con Glumi?",
+    guia:"Algunas ideas son: acompañarlo, preguntarle qué le pasa, o ayudarlo a buscar lo que perdió. ¡Tu idea también puede ser una gran forma de ayudar!"
+  }
+];
+
+const CREATIVE_OPTIONS = [
+  "Dibuja tu propio monstruo de colores y píntalo del color de cómo te sientes hoy.",
+  "Escribe (o cuenta) qué color eres cuando estás feliz, y por qué.",
+  "Inventa un nuevo color para una emoción que no esté en el cuento, como los nervios o la sorpresa.",
+  "Cuenta qué le dirías tú a Glumi para ayudarlo a sentirse mejor."
+];
+
+/* ================= ESTADO ================= */
+
+const state = {
+  screen:"intro",
+  pyramidIndex:0,
+  linesShown:1,
+  rewards:{stars:0, pages:0, lupas:0, pieces:0, badge:false},
+  lvl1:{},
+  level1Index:0,
+  matched:new Set(),
+  matchSelectedWord:null,
+  reflectionRevealed:{},
+  creativeChoice:0
+};
+LEVEL1_QUESTIONS.forEach((_,i)=>{ state.lvl1[i] = {answered:false, attempts:0, hintsShown:0}; });
+REFLECTION_QUESTIONS.forEach((_,i)=>{ state.reflectionRevealed[i] = false; });
+
+/* ================= RECOMPENSAS ================= */
+
+function addReward(type){
+  state.rewards[type]++;
+  renderRewardBar(type);
+}
+function renderRewardBar(justChanged){
+  const bar = document.getElementById("rewardbar");
+  const chips = [
+    ["stars","⭐", state.rewards.stars],
+    ["pages","📖", state.rewards.pages],
+    ["lupas","🔍", state.rewards.lupas],
+    ["pieces","🧩", state.rewards.pieces],
+    ["badge","🏅", state.rewards.badge ? 1 : 0]
+  ];
+  bar.innerHTML = chips.map(([key,icon,val])=>
+    `<div class="reward-chip ${key===justChanged?'pop':''}">${icon} ${val}</div>`
+  ).join("");
+}
+
+/* ================= UTILIDADES ================= */
+
+function el(html){
+  const d = document.createElement("div");
+  d.innerHTML = html.trim();
+  return d.firstElementChild;
+}
+
+function speak(text){
+  if(!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "es-ES";
+  u.rate = 0.85;
+  window.speechSynthesis.speak(u);
+}
+
+function progressDots(total, current){
+  let dots = "";
+  for(let i=0;i<total;i++){
+    dots += `<div class="dot ${i<=current?'on':''}"></div>`;
+  }
+  return `<div class="progressdots">${dots}</div>`;
+}
+
+/* ================= PANTALLAS ================= */
+
+function render(){
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  renderRewardBar();
+  if(state.screen==="intro") app.appendChild(renderIntro());
+  else if(state.screen==="pyramid") app.appendChild(renderPyramid());
+  else if(state.screen==="level1") app.appendChild(renderLevel1());
+  else if(state.screen==="match") app.appendChild(renderMatch());
+  else if(state.screen==="reflection") app.appendChild(renderReflection());
+  else if(state.screen==="final") app.appendChild(renderFinal());
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function renderIntro(){
+  const wrap = el(`
+    <div class="card center">
+      <div class="tag">Lectura piramidal · ${AGE_RANGE}</div>
+      <h1>${STORY_TITLE}</h1>
+      <div class="illustration">🟢🟡🔵🔴🧸</div>
+      <p>Glumi es un pequeño monstruo que cambia de color según lo que siente. Vas a leer su cuento en <strong>pirámides</strong>: cada renglón se lee completo y agrega solo una palabra nueva. ¡Lee cada línea despacio, en voz alta si puedes!</p>
+      <p class="small">Puedes pulsar 🔊 para escuchar cada línea.</p>
+      <button class="btn-primary" id="startBtn">Comenzar a leer 📖</button>
+    </div>
+  `);
+  wrap.querySelector("#startBtn").onclick = ()=>{ state.screen="pyramid"; state.pyramidIndex=0; state.linesShown=1; render(); };
+  return wrap;
+}
+
+function renderPyramid(){
+  const p = PYRAMIDS[state.pyramidIndex];
+  const isLast = state.pyramidIndex === PYRAMIDS.length - 1;
+
+  const wrap = el(`
+    <div>
+      ${progressDots(PYRAMIDS.length, state.pyramidIndex)}
+      <div class="card" style="border-color:${p.hex}55;">
+        <div class="tag">Pirámide ${state.pyramidIndex+1} de ${PYRAMIDS.length}</div>
+        <div class="illustration">${p.emoji}</div>
+        <div class="pyramid-box" id="pyramidBox"></div>
+        <div class="nav-row">
+          <button class="btn-secondary" id="speakBtn">🔊 Escuchar esta línea</button>
+          <button class="btn-primary" id="nextLineBtn"></button>
+        </div>
+      </div>
+    </div>
+  `);
+
+  function paintPyramid(){
+    const box = wrap.querySelector("#pyramidBox");
+    box.innerHTML = "";
+    for(let i=0;i<state.linesShown;i++){
+      const fullLine = p.lines[i];
+      const words = fullLine.split(" ");
+      const last = words.pop();
+      const rest = words.join(" ");
+      const lineDiv = el(`<div class="pyramid-line">${rest ? rest + " " : ""}<span class="new-word" style="background:${p.hex}33; color:${p.hex==='#ffc93c' ? '#8a5c00' : p.hex};">${last}</span></div>`);
+      box.appendChild(lineDiv);
+    }
+    const nextBtn = wrap.querySelector("#nextLineBtn");
+    if(state.linesShown < p.lines.length){
+      nextBtn.textContent = "Siguiente línea ➜";
+    } else if(!isLast){
+      nextBtn.textContent = "Continuar la historia ➜";
+    } else {
+      nextBtn.textContent = "Ir a las actividades ➜";
+    }
+  }
+
+  wrap.querySelector("#speakBtn").onclick = ()=>{
+    speak(p.lines[state.linesShown-1]);
+  };
+
+  wrap.querySelector("#nextLineBtn").onclick = ()=>{
+    if(state.linesShown < p.lines.length){
+      state.linesShown++;
+      paintPyramid();
+    } else {
+      addReward("pages");
+      if(!isLast){
+        state.pyramidIndex++;
+        state.linesShown = 1;
+        state.screen = "pyramid";
+      } else {
+        state.screen = "level1";
+      }
+      render();
+    }
+  };
+
+  paintPyramid();
+  return wrap;
+}
+
+function renderLevel1(){
+  const idx = state.level1Index;
+  const q = LEVEL1_QUESTIONS[idx];
+  const st = state.lvl1[idx];
+
+  const wrap = el(`
+    <div class="card">
+      <div class="tag">Actividad ${idx+1} de ${LEVEL1_QUESTIONS.length} · Comprensión</div>
+      <h2>🔎 ¿Qué recuerdas del cuento?</h2>
+      <p>${q.prompt}</p>
+      <div id="optsWrap"></div>
+      <div id="hintArea"></div>
+      <div id="feedbackArea"></div>
+      <div class="nav-row">
+        <button class="btn-secondary" id="hintBtn">💡 Pedir una pista</button>
+        <button class="btn-primary" id="continueBtn" disabled>Continuar ➜</button>
+      </div>
+    </div>
+  `);
+
+  const optsWrap = wrap.querySelector("#optsWrap");
+  optsWrap.innerHTML = q.options.map((opt,i)=>`<button class="btn-option" data-i="${i}">${opt}</button>`).join("");
+  const hintArea = wrap.querySelector("#hintArea");
+  const feedbackArea = wrap.querySelector("#feedbackArea");
+  const hintBtn = wrap.querySelector("#hintBtn");
+  const continueBtn = wrap.querySelector("#continueBtn");
+
+  function paintHints(){
+    hintArea.innerHTML = "";
+    for(let i=0;i<st.hintsShown;i++){
+      hintArea.appendChild(el(`<div class="hint-box">💡 Pista ${i+1}: ${q.hints[i]}</div>`));
+    }
+    if(st.hintsShown >= q.hints.length){
+      hintBtn.disabled = true;
+      hintBtn.textContent = "Ya usaste todas las pistas";
+    }
+  }
+
+  function unlock(){
+    feedbackArea.innerHTML = `<div class="feedback good">✅ ${q.explicacion}</div>`;
+    optsWrap.querySelectorAll("button").forEach(b=> b.disabled = true);
+    continueBtn.disabled = false;
+    if(!st.answered){ st.answered = true; addReward("stars"); }
+  }
+
+  hintBtn.onclick = ()=>{
+    if(st.hintsShown < q.hints.length){ st.hintsShown++; paintHints(); }
+  };
+
+  optsWrap.querySelectorAll("button").forEach(btn=>{
+    btn.onclick = ()=>{
+      if(st.answered) return;
+      const i = Number(btn.dataset.i);
+      st.attempts++;
+      if(i === q.correct){
+        btn.classList.add("correct");
+        unlock();
+      } else {
+        btn.classList.add("wrong");
+        btn.disabled = true;
+        if(st.attempts >= 2 && st.hintsShown < q.hints.length){
+          st.hintsShown = Math.max(st.hintsShown, 2);
+          paintHints();
+          feedbackArea.innerHTML = `<div class="feedback">Interesante idea... aquí tienes una pista extra 👇</div>`;
+        } else {
+          feedbackArea.innerHTML = `<div class="feedback">Interesante idea. Vuelve a leer con calma, seguro lo encuentras.</div>`;
+        }
+        if(st.attempts >= q.options.length - 1){
+          setTimeout(unlock, 400);
+        }
+      }
+    };
+  });
+
+  continueBtn.onclick = ()=>{
+    if(state.level1Index < LEVEL1_QUESTIONS.length - 1){
+      state.level1Index++;
+      state.screen = "level1";
+    } else {
+      state.screen = "match";
+    }
+    render();
+  };
+
+  paintHints();
+  return wrap;
+}
+
+function renderMatch(){
+  const wrap = el(`
+    <div class="card">
+      <h2>🧩 Relaciona cada emoción con su color</h2>
+      <p>Pulsa una palabra y luego pulsa el color que va con ella.</p>
+      <div class="match-wrap">
+        <div class="match-col" id="wordCol"></div>
+        <div class="match-col" id="colorCol"></div>
+      </div>
+      <div id="matchFeedback"></div>
+      <div class="nav-row">
+        <button class="btn-primary" id="toReflectionBtn" disabled>Continuar ➜</button>
+      </div>
+    </div>
+  `);
+
+  const keys = Object.keys(EMOTIONS);
+  const shuffledColors = [...keys].sort(()=>Math.random()-0.5);
+
+  const wordCol = wrap.querySelector("#wordCol");
+  const colorCol = wrap.querySelector("#colorCol");
+  const feedback = wrap.querySelector("#matchFeedback");
+  const continueBtn = wrap.querySelector("#toReflectionBtn");
+
+  keys.forEach(k=>{
+    wordCol.appendChild(el(`<div class="match-chip" data-key="${k}" data-type="word">${EMOTIONS[k].emoji} ${EMOTIONS[k].palabra}</div>`));
+  });
+  shuffledColors.forEach(k=>{
+    colorCol.appendChild(el(`<div class="match-chip" data-key="${k}" data-type="color" style="border-color:${EMOTIONS[k].hex}88;">${EMOTIONS[k].color}</div>`));
+  });
+
+  function checkDone(){
+    if(state.matched.size === keys.length){
+      feedback.innerHTML = `<div class="feedback good">✅ ¡Excelente! Relacionaste todas las emociones con su color.</div>`;
+      continueBtn.disabled = false;
+    }
+  }
+
+  wrap.querySelectorAll(".match-chip").forEach(chip=>{
+    const key = chip.dataset.key;
+    if(state.matched.has(key)) chip.classList.add("matched");
+    chip.onclick = ()=>{
+      if(state.matched.has(key)) return;
+      if(chip.dataset.type === "word"){
+        wordCol.querySelectorAll(".match-chip").forEach(c=>c.classList.remove("selected"));
+        chip.classList.add("selected");
+        state.matchSelectedWord = key;
+      } else {
+        if(!state.matchSelectedWord) return;
+        if(state.matchSelectedWord === key){
+          wordCol.querySelector(`.match-chip[data-key="${key}"]`).classList.add("matched");
+          chip.classList.add("matched");
+          state.matched.add(key);
+          state.matchSelectedWord = null;
+          addReward("pieces");
+          feedback.innerHTML = `<div class="feedback good">✅ ¡Así es! ${EMOTIONS[key].palabra} es de color ${EMOTIONS[key].color.toLowerCase()}.</div>`;
+          checkDone();
+        } else {
+          chip.classList.add("shake");
+          setTimeout(()=>chip.classList.remove("shake"), 500);
+          feedback.innerHTML = `<div class="feedback">Casi... vuelve a pensar en el cuento y prueba con otro color.</div>`;
+        }
+      }
+    };
+  });
+
+  continueBtn.onclick = ()=>{ state.screen = "reflection"; render(); };
+
+  return wrap;
+}
+
+function renderReflection(){
+  const wrap = el(`
+    <div class="card">
+      <h2>💭 Pensemos juntos</h2>
+      <p>Estas preguntas no tienen una única respuesta correcta. Cuéntanos qué piensas.</p>
+      <div id="rlist"></div>
+      <div class="nav-row">
+        <button class="btn-primary" id="toFinalBtn">Ir al final del cuento ➜</button>
+      </div>
+    </div>
+  `);
+
+  const list = wrap.querySelector("#rlist");
+  REFLECTION_QUESTIONS.forEach((q, idx)=>{
+    const block = el(`
+      <div class="hint-box" style="border-left-color:var(--rosa); background:#fff0f6;">
+        <p><strong>${idx+1}.</strong> ${q.prompt}</p>
+        <textarea placeholder="Escribe aquí tu idea..." id="rtext-${idx}"></textarea>
+        <div class="nav-row">
+          <button class="btn-primary" data-reveal="${idx}">Ver una idea posible</button>
+        </div>
+        <div id="rguia-${idx}"></div>
+      </div>
+    `);
+    list.appendChild(block);
+  });
+
+  wrap.querySelectorAll("button[data-reveal]").forEach(btn=>{
+    btn.onclick = ()=>{
+      const idx = Number(btn.dataset.reveal);
+      const guiaBox = wrap.querySelector(`#rguia-${idx}`);
+      if(!state.reflectionRevealed[idx]){
+        state.reflectionRevealed[idx] = true;
+        addReward("lupas");
+      }
+      guiaBox.innerHTML = `<div class="feedback good">💭 ${REFLECTION_QUESTIONS[idx].guia}</div>`;
+    };
+  });
+
+  wrap.querySelector("#toFinalBtn").onclick = ()=>{
+    state.screen = "final";
+    state.rewards.badge = true;
+    render();
+  };
+
+  return wrap;
+}
+
+function renderFinal(){
+  const wrap = el(`
+    <div class="card center">
+      <div class="badge-emoji">🏅</div>
+      <h2>¡Insignia de Lector Piramidal desbloqueada!</h2>
+      <p>Glumi aprendió que todas las emociones son importantes: la alegría, la tristeza, el enojo y la calma. ¡Y tú aprendiste a leer sus colores, línea por línea!</p>
+
+      <div class="illustration">💛💙❤️💚</div>
+
+      <div style="text-align:left;">
+        <h3>📚 Los colores del corazón de Glumi</h3>
+        <p id="vocabList"></p>
+      </div>
+
+      <div style="text-align:left;">
+        <h3>✏️ Actividad creativa final</h3>
+        <p>Elige un reto y escríbelo (o cuéntaselo a un adulto para dibujarlo juntos):</p>
+        <ul class="creative-list" id="creativeList"></ul>
+        <textarea id="creativeText" placeholder="Escribe aquí tu actividad creativa..."></textarea>
+        <div class="nav-row">
+          <button class="btn-primary" id="downloadBtn">📥 Descargar mi actividad</button>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;">
+        <h3>🎉 Tus recompensas finales</h3>
+        <p>⭐ ${state.rewards.stars} estrellas &nbsp; 🔍 ${state.rewards.lupas} lupas &nbsp; 🧩 ${state.rewards.pieces} piezas &nbsp; 📖 ${state.rewards.pages} pirámides leídas &nbsp; 🏅 1 insignia</p>
+      </div>
+
+      <div class="nav-row" style="justify-content:center; margin-top:10px;">
+        <button class="btn-secondary" id="restartBtn">Volver a leer desde el inicio</button>
+      </div>
+      <p class="small">¡Gracias por leer con Glumi! Nos vemos en la próxima pirámide de lectura.</p>
+    </div>
+  `);
+
+  const vocabList = wrap.querySelector("#vocabList");
+  vocabList.innerHTML = Object.values(EMOTIONS).map(e=>
+    `<span style="display:inline-block; margin:4px 8px 4px 0; padding:4px 10px; border-radius:20px; background:${e.hex}33;">${e.emoji} <strong>${e.palabra}</strong> = ${e.color}</span>`
+  ).join("");
+
+  const creativeListEl = wrap.querySelector("#creativeList");
+  CREATIVE_OPTIONS.forEach((opt,i)=>{
+    creativeListEl.appendChild(el(`<li><label><input type="radio" name="creative" ${i===0?"checked":""} value="${i}"> ${opt}</label></li>`));
+  });
+  creativeListEl.querySelectorAll("input[name='creative']").forEach(r=>{
+    r.onchange = ()=>{ state.creativeChoice = Number(r.value); };
+  });
+
+  wrap.querySelector("#downloadBtn").onclick = ()=>{
+    const text = wrap.querySelector("#creativeText").value.trim();
+    const chosen = CREATIVE_OPTIONS[state.creativeChoice];
+    const content = `Mi actividad creativa - ${STORY_TITLE}\n\nReto elegido: ${chosen}\n\nMi respuesta:\n${text || "(sin escribir todavía)"}\n`;
+    const blob = new Blob([content], {type:"text/plain;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "mi-actividad-creativa.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  wrap.querySelector("#restartBtn").onclick = ()=>{ location.reload(); };
+
+  return wrap;
+}
+
+/* ================= INICIO ================= */
+render();
+</script>
+</body>
+</html>
